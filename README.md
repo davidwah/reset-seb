@@ -1,39 +1,50 @@
+# Reset Konfigurasi Safe Exam Browser (Windows & macOS)
 
-# Safe Exam Browser SKOMDA - 2026
+Kumpulan script untuk menghentikan proses **Safe Exam Browser (SEB)** dan menghapus file konfigurasi lokalnya pada **Windows** dan **macOS**.
 
-Utility untuk pemeriksaan dan pemeliharaan Safe Exam Browser
-pada perangkat ujian SKOMDA.
+## Menjalankan via `curl`
 
-## Requirements
+### Windows (CMD)
 
-- Windows 10/11
-- PowerShell
-- curl.exe
-- Safe Exam Browser terpasang
-
-## Run
-
-Buka CMD dan jalankan:
+Buka **Command Prompt (CMD)** (gunakan **Run as Administrator** jika ada konfigurasi di `C:\ProgramData\SafeExamBrowser\`) lalu jalankan:
 
 ```cmd
-curl -fL https://raw.githubusercontent.com/davidwah/reset-seb/main/reset-seb.bat -o "%TEMP%\reset-seb.bat" && "%TEMP%\reset-seb.bat"
+curl -fsSL https://raw.githubusercontent.com/davidwah/reset-seb/main/reset-seb.bat -o "%TEMP%\reset-seb.bat" && call "%TEMP%\reset-seb.bat" & del /Q "%TEMP%\reset-seb.bat" 2>nul
 ```
 
-## Features
+### macOS (Terminal)
 
-- Check SEB process
-- Inspect SEB configuration locations
-- Generate maintenance report
-- Open configuration directories
+Buka **Terminal** lalu jalankan:
 
-## Safety
+```bash
+curl -fsSL https://raw.githubusercontent.com/davidwah/reset-seb/main/reset-seb.sh | bash
+```
 
-Utility tidak menghapus password, registry keamanan,
-client settings, atau mekanisme proteksi Safe Exam Browser.
+Jika perlu menghapus konfigurasi level sistem (`/Library/Preferences/SebClientSettings.seb`), jalankan dengan `sudo`:
 
-Gunakan SEB Reset Utility resmi untuk pemulihan
-komputer setelah sesi SEB berakhir.
+```bash
+curl -fsSL https://raw.githubusercontent.com/davidwah/reset-seb/main/reset-seb.sh | sudo bash
+```
 
-## License
+## Daftar File
 
-MIT
+- `reset-seb.bat` — Script Windows Batch untuk CMD (`%APPDATA%\SafeExamBrowser\SebClientSettings.seb` dan `%PROGRAMDATA%\SafeExamBrowser\SebClientSettings.seb`).
+- `reset-seb.ps1` — Script Windows PowerShell untuk menghapus `SebClientSettings.seb`.
+- `reset-seb.sh` — Script Bash untuk macOS (`defaults delete` + file `.plist` dan `SebClientSettings.seb`).
+- `reset_seb.py` — Script Python 3 lintas platform (Windows & macOS).
+
+## Menjalankan Secara Lokal
+
+- **Windows (PowerShell):**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\reset-seb.ps1
+  ```
+- **macOS (Bash):**
+  ```bash
+  chmod +x reset-seb.sh
+  ./reset-seb.sh
+  ```
+- **Lintas Platform (Python 3):**
+  ```bash
+  python3 reset_seb.py
+  ```

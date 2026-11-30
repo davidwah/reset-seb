@@ -1,36 +1,41 @@
-
 @echo off
 setlocal
-title Safe Exam Browser - SKOMDA LAB 2026
+title Safe Exam Browser - Reset Konfigurasi (Windows)
 
 echo ==========================================
-echo     SAFE EXAM BROWSER SKOMDA - 2026
+echo   RESET KONFIGURASI SAFE EXAM BROWSER
 echo ==========================================
 echo.
 
-set "SCRIPT=%TEMP%\reset-seb.ps1"
+echo Menghentikan Safe Exam Browser jika sedang berjalan...
+taskkill /F /IM SafeExamBrowser.exe >nul 2>&1
+taskkill /F /IM SafeExamBrowser.Client.exe >nul 2>&1
 
-echo Downloading maintenance script...
+set "USER_CFG=%APPDATA%\SafeExamBrowser\SebClientSettings.seb"
+set "SYS_CFG=%PROGRAMDATA%\SafeExamBrowser\SebClientSettings.seb"
 
-curl.exe -fL --retry 2 ^
-"https://raw.githubusercontent.com/davidwah/reset-seb/main/reset-seb.ps1" ^
--o "%SCRIPT%"
+if exist "%USER_CFG%" (
+    del /F /Q "%USER_CFG%" >nul 2>&1
+    if exist "%USER_CFG%" (
+        echo [GAGAL] Tidak bisa menghapus %USER_CFG%
+    ) else (
+        echo [TERHAPUS] %USER_CFG%
+    )
+) else (
+    echo [TIDAK DITEMUKAN] %USER_CFG%
+)
 
-if errorlevel 1 (
-    echo.
-    echo ERROR: Download gagal.
-    echo Periksa koneksi internet.
-    pause
-    exit /b 1
+if exist "%SYS_CFG%" (
+    del /F /Q "%SYS_CFG%" >nul 2>&1
+    if exist "%SYS_CFG%" (
+        echo [GAGAL] Buka CMD sebagai Administrator untuk menghapus %SYS_CFG%
+    ) else (
+        echo [TERHAPUS] %SYS_CFG%
+    )
+) else (
+    echo [TIDAK DITEMUKAN] %SYS_CFG%
 )
 
 echo.
-echo Starting maintenance utility...
-
-powershell.exe -NoProfile -ExecutionPolicy Bypass ^
--File "%SCRIPT%"
-
-del "%SCRIPT%" >nul 2>&1
-
-echo.
-pause
+echo Selesai.
+endlocal
